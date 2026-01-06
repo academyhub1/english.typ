@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software de Aproveitamento de Chapas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            height: fit-content;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .piece-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+
+        .piece-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .piece-item:hover {
+            background: #f8f9fa;
+        }
+
+        .piece-info {
+            font-size: 0.9em;
+        }
+
+        .piece-dimensions {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+        }
+
+        .canvas-area {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #canvas {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            width: 100%;
+            height: 600px;
+            background: #fafafa;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📐 Software de Aproveitamento de Chapas</h1>
+            <p class="subtitle">Otimização de Corte e Minimização de Desperdício</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <!-- Dimensões da Chapa -->
+                <div class="section">
+                    <h2>📏 Dimensões da Chapa</h2>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Largura (mm)</label>
+                            <input type="number" id="sheetWidth" value="2440" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Altura (mm)</label>
+                            <input type="number" id="sheetHeight" value="1220" min="1">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Espessura (mm)</label>
+                        <input type="number" id="sheetThickness" value="3" min="0.1" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Adicionar Peça -->
+                <div class="section">
+                    <h2>➕ Adicionar Peça</h2>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Largura (mm)</label>
+                            <input type="number" id="pieceWidth" value="500" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Altura (mm)</label>
+                            <input type="number" id="pieceHeight" value="300" min="1">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Quantidade</label>
+                        <input type="number" id="pieceQuantity" value="1" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Nome (opcional)</label>
+                        <input type="text" id="pieceName" placeholder="Ex: Tampa, Lateral...">
+                    </div>
+                    <button class="btn-primary" onclick="addPiece()">Adicionar Peça</button>
+                </div>
+
+                <!-- Lista de Peças -->
+                <div class="section">
+                    <h2>📋 Peças Adicionadas (<span id="pieceCount">0</span>)</h2>
+                    <div class="piece-list" id="pieceList">
+                        <div class="alert alert-info">
+                            Nenhuma peça adicionada ainda.
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="clearPieces()">Limpar Todas</button>
+                </div>
+
+                <!-- Ações -->
+                <div class="section">
+                    <button class="btn-success" onclick="optimize()">🎯 Calcular Aproveitamento</button>
+                    <button class="btn-primary" onclick="exportToPDF()">📄 Exportar PDF</button>
+                </div>
+            </div>
+
+            <div class="canvas-area">
+                <h2 style="color: #667eea; margin-bottom: 20px;">📊 Visualização do Aproveitamento</h2>
+                <canvas id="canvas"></canvas>
+
+                <div class="stats" id="stats" style="display: none;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="utilizationRate">0%</div>
+                        <div class="stat-label">Aproveitamento</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="wasteArea">0</div>
+                        <div class="stat-label">Desperdício (mm²)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="piecesPlaced">0</div>
+                        <div class="stat-label">Peças Encaixadas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sheetsNeeded">0</div>
+                        <div class="stat-label">Chapas Necessárias</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados globais
+        let pieces = [];
+        let placedPieces = [];
+        let canvas, ctx;
+
+        // Inicialização
+        window.onload = function() {
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+        };
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth - 50;
+            canvas.height = 600;
+            if (placedPieces.length > 0) {
+                drawSheet();
+            }
+        }
+
+        // Adicionar peça
+        function addPiece() {
+            const width = parseInt(document.getElementById('pieceWidth').value);
+            const height = parseInt(document.getElementById('pieceHeight').value);
+            const quantity = parseInt(document.getElementById('pieceQuantity').value);
+            const name = document.getElementById('pieceName').value || `Peça ${pieces.length + 1}`;
+
+            if (!width || !height || width <= 0 || height <= 0) {
+                alert('Por favor, insira dimensões válidas!');
+                return;
+            }
+
+            if (!quantity || quantity <= 0) {
+                alert('Por favor, insira uma quantidade válida!');
+                return;
+            }
+
+            for (let i = 0; i < quantity; i++) {
+                pieces.push({
+                    id: Date.now() + i,
+                    width: width,
+                    height: height,
+                    name: quantity > 1 ? `${name} (${i + 1})` : name,
+                    area: width * height
+                });
+            }
+
+            updatePieceList();
+            document.getElementById('pieceName').value = '';
+        }
+
+        // Atualizar lista de peças
+        function updatePieceList() {
+            const list = document.getElementById('pieceList');
+            const count = document.getElementById('pieceCount');
+
+            count.textContent = pieces.length;
+
+            if (pieces.length === 0) {
+                list.innerHTML = '<div class="alert alert-info">Nenhuma peça adicionada ainda.</div>';
+                return;
+            }
+
+            list.innerHTML = pieces.map(piece => `
+                <div class="piece-item">
+                    <div class="piece-info">
+                        <div class="piece-dimensions">${piece.width} × ${piece.height} mm</div>
+                        <div style="font-size: 0.85em; color: #6c757d;">${piece.name}</div>
+                    </div>
+                    <button class="btn-remove" onclick="removePiece(${piece.id})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // Remover peça
+        function removePiece(id) {
+            pieces = pieces.filter(p => p.id !== id);
+            updatePieceList();
+        }
+
+        // Limpar todas as peças
+        function clearPieces() {
+            if (pieces.length === 0) return;
+            if (confirm('Deseja realmente limpar todas as peças?')) {
+                pieces = [];
+                placedPieces = [];
+                updatePieceList();
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                document.getElementById('stats').style.display = 'none';
+            }
+        }
+
+        // Algoritmo de otimização (First Fit Decreasing Height)
+        function optimize() {
+            if (pieces.length === 0) {
+                alert('Adicione peças antes de calcular o aproveitamento!');
+                return;
+            }
+
+            const sheetWidth = parseInt(document.getElementById('sheetWidth').value);
+            const sheetHeight = parseInt(document.getElementById('sheetHeight').value);
+
+            if (!sheetWidth || !sheetHeight || sheetWidth <= 0 || sheetHeight <= 0) {
+                alert('Por favor, insira dimensões válidas para a chapa!');
+                return;
+            }
+
+            // Ordenar peças por área (maior primeiro) para melhor aproveitamento
+            const sortedPieces = [...pieces].sort((a, b) => b.area - a.area);
+
+            placedPieces = [];
+            let sheets = [{
+                levels: [],
+                usedArea: 0,
+                pieces: []
+            }];
+            let currentSheet = 0;
+
+            // Algoritmo Guillotine Cut (corte guilhotina)
+            sortedPieces.forEach(piece => {
+                let placed = false;
+
+                // Tentar rotacionar a peça se não couber
+                const orientations = [
+                    { w: piece.width, h: piece.height, rotated: false },
+                    { w: piece.height, h: piece.width, rotated: true }
+                ];
+
+                for (let orientation of orientations) {
+                    if (placed) break;
+
+                    // Tentar encaixar na chapa atual
+                    if (tryPlacePiece(sheets[currentSheet], orientation, piece, sheetWidth, sheetHeight)) {
+                        placed = true;
+                        break;
+                    }
+                }
+
+                // Se não couber, criar nova chapa
+                if (!placed) {
+                    currentSheet++;
+                    sheets[currentSheet] = {
+                        levels: [],
+                        usedArea: 0,
+                        pieces: []
+                    };
+
+                    const orientation = piece.width <= sheetWidth && piece.height <= sheetHeight
+                        ? { w: piece.width, h: piece.height, rotated: false }
+                        : { w: piece.height, h: piece.width, rotated: true };
+
+                    tryPlacePiece(sheets[currentSheet], orientation, piece, sheetWidth, sheetHeight);
+                }
+            });
+
+            // Calcular estatísticas
+            const totalSheetArea = sheetWidth * sheetHeight;
+            const sheetsUsed = sheets.length;
+            const totalUsedArea = sheets.reduce((sum, sheet) => sum + sheet.usedArea, 0);
+            const totalAvailableArea = totalSheetArea * sheetsUsed;
+            const utilizationRate = ((totalUsedArea / totalAvailableArea) * 100).toFixed(1);
+            const wasteArea = totalAvailableArea - totalUsedArea;
+
+            // Atualizar estatísticas
+            document.getElementById('utilizationRate').textContent = utilizationRate + '%';
+            document.getElementById('wasteArea').textContent = wasteArea.toLocaleString();
+            document.getElementById('piecesPlaced').textContent = placedPieces.length;
+            document.getElementById('sheetsNeeded').textContent = sheetsUsed;
+            document.getElementById('stats').style.display = 'grid';
+
+            // Desenhar resultado
+            drawSheet();
+
+            // Alertar se algumas peças não couberem
+            if (placedPieces.length < pieces.length) {
+                alert(`Atenção: ${pieces.length - placedPieces.length} peça(s) não couberam nas dimensões da chapa!`);
+            }
+        }
+
+        function tryPlacePiece(sheet, orientation, piece, sheetWidth, sheetHeight) {
+            const { w, h, rotated } = orientation;
+
+            if (w > sheetWidth || h > sheetHeight) {
+                return false;
+            }
+
+            // First Fit Decreasing Height
+            let bestLevel = -1;
+            let bestX = 0;
+
+            // Tentar encaixar em níveis existentes
+            for (let i = 0; i < sheet.levels.length; i++) {
+                const level = sheet.levels[i];
+                if (h <= level.remainingHeight && w <= level.remainingWidth) {
+                    bestLevel = i;
+                    bestX = level.currentX;
+                    break;
+                }
+            }
+
+            // Se não couber em nível existente, criar novo nível
+            if (bestLevel === -1) {
+                const totalLevelsHeight = sheet.levels.reduce((sum, l) => sum + l.height, 0);
+                if (totalLevelsHeight + h > sheetHeight) {
+                    return false;
+                }
+
+                sheet.levels.push({
+                    y: totalLevelsHeight,
+                    height: h,
+                    currentX: 0,
+                    remainingWidth: sheetWidth,
+                    remainingHeight: h
+                });
+                bestLevel = sheet.levels.length - 1;
+                bestX = 0;
+            }
+
+            // Colocar peça
+            const level = sheet.levels[bestLevel];
+            placedPieces.push({
+                ...piece,
+                x: bestX,
+                y: level.y,
+                width: w,
+                height: h,
+                rotated: rotated,
+                sheet: sheet
+            });
+
+            level.currentX += w;
+            level.remainingWidth -= w;
+            sheet.usedArea += w * h;
+            sheet.pieces.push(placedPieces[placedPieces.length - 1]);
+
+            return true;
+        }
+
+        // Desenhar chapa com peças
+        function drawSheet() {
+            const sheetWidth = parseInt(document.getElementById('sheetWidth').value);
+            const sheetHeight = parseInt(document.getElementById('sheetHeight').value);
+
+            // Calcular escala
+            const padding = 20;
+            const scaleX = (canvas.width - padding * 2) / sheetWidth;
+            const scaleY = (canvas.height - padding * 2) / sheetHeight;
+            const scale = Math.min(scaleX, scaleY);
+
+            // Limpar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Desenhar chapa
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.fillRect(padding, padding, sheetWidth * scale, sheetHeight * scale);
+            ctx.strokeRect(padding, padding, sheetWidth * scale, sheetHeight * scale);
+
+            // Cores para as peças
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+                '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52B788'
+            ];
+
+            // Desenhar peças
+            placedPieces.forEach((piece, index) => {
+                const x = padding + piece.x * scale;
+                const y = padding + piece.y * scale;
+                const w = piece.width * scale;
+                const h = piece.height * scale;
+
+                // Cor da peça
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.fillRect(x, y, w, h);
+
+                // Borda da peça
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, y, w, h);
+
+                // Texto da peça
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const text = piece.name;
+                const dimensions = `${piece.width}×${piece.height}`;
+
+                ctx.fillText(text, x + w/2, y + h/2 - 6);
+                ctx.font = '9px Arial';
+                ctx.fillText(dimensions, x + w/2, y + h/2 + 6);
+
+                if (piece.rotated) {
+                    ctx.fillText('↻', x + w - 10, y + 10);
+                }
+            });
+
+            // Dimensões da chapa
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${sheetWidth} mm`, padding + (sheetWidth * scale) / 2, canvas.height - 5);
+
+            ctx.save();
+            ctx.translate(5, padding + (sheetHeight * scale) / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`${sheetHeight} mm`, 0, 0);
+            ctx.restore();
+        }
+
+        // Exportar para PDF (simulação - imprime a página)
+        function exportToPDF() {
+            if (placedPieces.length === 0) {
+                alert('Calcule o aproveitamento antes de exportar!');
+                return;
+            }
+            window.print();
+        }
+    </script>
+</body>
+</html>
